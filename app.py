@@ -22,10 +22,11 @@ def normalize_url(value):
     value = value.strip()
     if re.fullmatch(r'BV[0-9A-Za-z]{10}', value):
         return 'https://www.bilibili.com/video/' + value
-    match = re.search(r'https?://[^\s<>"，。]+', value)
+    # B站链接只含 ASCII 字符，遇到中文就停，这样链接后面紧跟文字或标点也能识别。
+    match = re.search(r'https?://[^\s<>"\u0080-\U0010ffff]+', value)
     if not match:
         raise ValueError('请粘贴 B站视频链接、分享文字或 BV号。')
-    parsed = urlsplit(match.group(0).rstrip(')）'))
+    parsed = urlsplit(match.group(0).rstrip(').,!?;'))
     host = (parsed.hostname or '').lower()
     if parsed.username or parsed.password or parsed.port not in (None, 80, 443):
         raise ValueError('链接格式不正确。')
